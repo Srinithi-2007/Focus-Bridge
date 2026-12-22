@@ -6,3 +6,210 @@
   outline: 2px solid #065f46;
   outline-offset: 2px;
 }
+
+:root {
+  --fb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fb-lift: 24px;
+  --fb-lift-sm: 16px;
+  --fb-blur: 6px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fb-lift: 14px;
+    --fb-lift-sm: 10px;
+    --fb-blur: 4px;
+  }
+}
+
+/* Word-by-word masked reveal */
+.fb-word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.fb-word-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, var(--fb-lift), 0);
+  transition:
+    opacity 720ms var(--fb-ease),
+    transform 760ms var(--fb-ease);
+  will-change: opacity, transform;
+}
+
+[data-revealed='true'] .fb-word-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Eyebrow letter-spacing expansion & fade */
+.fb-eyebrow {
+  opacity: 0;
+  letter-spacing: 0.02em;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 500ms var(--fb-ease),
+    letter-spacing 560ms var(--fb-ease),
+    transform 520ms var(--fb-ease);
+  will-change: opacity, transform, letter-spacing;
+}
+
+[data-revealed='true'] .fb-eyebrow {
+  opacity: 1;
+  letter-spacing: 0.1em;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Blur-to-sharp subtitle & copy reveal */
+.fb-blur-reveal {
+  opacity: 0;
+  filter: blur(var(--fb-blur));
+  transform: translate3d(0, var(--fb-lift-sm), 0);
+  transition:
+    opacity 620ms var(--fb-ease),
+    filter 640ms var(--fb-ease),
+    transform 640ms var(--fb-ease);
+  will-change: opacity, transform, filter;
+}
+
+[data-revealed='true'] .fb-blur-reveal {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0);
+}
+
+/* Subtle upward element / card entrance */
+.fb-rise {
+  opacity: 0;
+  transform: translate3d(0, var(--fb-lift), 0);
+  transition:
+    opacity 660ms var(--fb-ease),
+    transform 700ms var(--fb-ease);
+  will-change: opacity, transform;
+}
+
+[data-revealed='true'] .fb-rise {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Icon subtle 0.92 -> 1.00 scale entrance */
+.fb-icon-scale {
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 520ms var(--fb-ease),
+    transform 560ms var(--fb-ease);
+  will-change: opacity, transform;
+}
+
+[data-revealed='true'] .fb-icon-scale {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Fade-only micro element */
+.fb-fade {
+  opacity: 0;
+  transition: opacity 520ms var(--fb-ease);
+  will-change: opacity;
+}
+
+[data-revealed='true'] .fb-fade {
+  opacity: 1;
+}
+
+/* Connected timeline line draws smoothly horizontally (desktop) & vertically (mobile) */
+.fb-line-x {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 800ms var(--fb-ease);
+  will-change: transform;
+}
+
+[data-revealed='true'] .fb-line-x {
+  transform: scaleX(1);
+}
+
+.fb-line-y {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 800ms var(--fb-ease);
+  will-change: transform;
+}
+
+[data-revealed='true'] .fb-line-y {
+  transform: scaleY(1);
+}
+
+/* Seamless right-to-left horizontal marquee for showcase cards */
+@keyframes fb-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.fb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fb-marquee-rtl 30s linear infinite;
+  will-change: transform;
+}
+
+.fb-marquee-viewport:hover .fb-marquee-track,
+.fb-marquee-viewport:focus-within .fb-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-word-inner,
+  .fb-eyebrow,
+  .fb-blur-reveal,
+  .fb-rise,
+  .fb-icon-scale,
+  .fb-fade,
+  .fb-line-x,
+  .fb-line-y {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    letter-spacing: inherit !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .fb-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .fb-marquee-duplicate {
+    display: none !important;
+  }
+
+  .fb-marquee-primary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 2rem !important;
+    padding-right: 0 !important;
+  }
+
+  .fb-marquee-card {
+    width: auto !important;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .fb-marquee-primary {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
